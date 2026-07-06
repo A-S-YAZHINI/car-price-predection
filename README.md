@@ -1,35 +1,35 @@
-# Car Price Prediction
+# DriveValue - Premium Car Price Prediction Dashboard
 
-## Overview
-This project predicts the selling price of used cars using machine learning techniques. It demonstrates data preprocessing, feature engineering, model training, and evaluation.
+An upgraded, end-to-end Machine Learning web application that predicts the resale price of used cars based on historical Cardekho data.
 
-## Dataset
-* Source: Cardekho dataset (Kaggle)
-* Features:
-  * Present_Price
-  * Kms_Driven
-  * Fuel_Type
-  * Seller_Type
-  * Transmission
-  * Owner
-* Preprocessing:
-  * Removed irrelevant columns
-  * Created "Car Age" feature
-  * Applied one-hot encoding
+## Features
+- **High-Accuracy Model**: Upgraded ML pipeline using Random Forest Regressor and preprocessing pipelines, achieving an **R² accuracy score of 93.30%**.
+- **Interactive UI Dashboard**: Premium dark-theme glassmorphic frontend built with HTML, CSS, JavaScript, and FontAwesome.
+- **Analytics & Data Insights**: Real-time interactive charts built on Chart.js visualizing top brand prices, fuel distribution, transmission stats, and age trends.
+- **Predictive API**: Robust Flask web backend providing real-time estimation.
 
-## Models Used
-* Linear Regression
-* Random Forest Regressor
+## Tech Stack
+- **Backend**: Flask, Pandas, NumPy, Scikit-Learn, Joblib
+- **Frontend**: Vanilla HTML5, CSS3 (Glassmorphism design, custom transitions), JavaScript (ES6+), Chart.js
 
-## Evaluation Metrics
+## Getting Started
 
-* RMSE (Root Mean Squared Error)
-* R² Score
+### 1. Install Dependencies
+Make sure you have python 3.11+ installed. Install the required libraries:
+```bash
+pip install pandas numpy scikit-learn flask joblib xgboost
+```
 
-## Results
+### 2. Train the Model
+You can optionally retrain the model and regenerate files:
+```bash
+python train_model.py
+```
 
-* Random Forest performed better than Linear Regression
-* Captured non-linear relationships effectively
+### 3. Run the Web App
+Start the local server:
+```bash
+python app.py
+```
+Open **http://127.0.0.1:5000** in your browser to run valuations.
 
-* Use advanced models (XGBoost)
-* Deploy as a web app

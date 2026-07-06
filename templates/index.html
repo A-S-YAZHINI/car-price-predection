@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveValue - Premium AI-Powered Car Price Estimator</title>
+    <meta name="description" content="Predict the true resale value of used cars using machine learning. Get precise price insights, market analytics, and brand-level distributions instantly.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Background Blur Decorative Elements -->
+    <div class="blob-1"></div>
+    <div class="blob-2"></div>
+    <div class="blob-3"></div>
+
+    <div class="app-container">
+        <!-- Sidebar/Navigation -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-gauge-high logo-icon"></i>
+                <span class="logo-text">Drive<span class="logo-accent">Value</span></span>
+            </div>
+            <div class="tagline">Next-Gen Predictive Car Valuations</div>
+            <div class="model-badge">
+                <span class="pulse-indicator"></span>
+                <span>Random Forest model: R² = 93.3%</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Side: Predictor Form Panel -->
+            <section class="panel glass-panel predictor-section">
+                <h2 class="section-title"><i class="fa-solid fa-calculator title-icon"></i> Car Price Predictor</h2>
+                <p class="section-subtitle">Provide details below to calculate the estimated resale price of your vehicle.</p>
+                
+                <form id="predict-form" class="predictor-form">
+                    <div class="form-grid">
+                        <!-- Brand Selector -->
+                        <div class="form-group">
+                            <label for="brand-select"><i class="fa-solid fa-copyright label-icon"></i> Brand</label>
+                            <select id="brand-select" name="brand" required>
+                                <option value="" disabled selected>Select Brand</option>
+                            </select>
+                        </div>
+
+                        <!-- Vehicle Age -->
+                        <div class="form-group">
+                            <label for="age-input"><i class="fa-solid fa-calendar label-icon"></i> Vehicle Age (Years)</label>
+                            <input type="number" id="age-input" name="vehicle_age" min="0" max="30" placeholder="e.g. 5" required>
+                        </div>
+
+                        <!-- Kms Driven -->
+                        <div class="form-group">
+                            <label for="km-input"><i class="fa-solid fa-road label-icon"></i> Kilometers Driven</label>
+                            <input type="number" id="km-input" name="km_driven" min="100" max="4000000" placeholder="e.g. 45000" required>
+                        </div>
+
+                        <!-- Fuel Type -->
+                        <div class="form-group">
+                            <label for="fuel-select"><i class="fa-solid fa-gas-pump label-icon"></i> Fuel Type</label>
+                            <select id="fuel-select" name="fuel_type" required>
+                                <option value="" disabled selected>Select Fuel</option>
+                            </select>
+                        </div>
+
+                        <!-- Transmission -->
+                        <div class="form-group">
+                            <label for="trans-select"><i class="fa-solid fa-gears label-icon"></i> Transmission</label>
+                            <select id="trans-select" name="transmission_type" required>
+                                <option value="" disabled selected>Select Transmission</option>
+                            </select>
+                        </div>
+
+                        <!-- Seller Type -->
+                        <div class="form-group">
+                            <label for="seller-select"><i class="fa-solid fa-user-tie label-icon"></i> Seller Type</label>
+                            <select id="seller-select" name="seller_type" required>
+                                <option value="" disabled selected>Select Seller</option>
+                            </select>
+                        </div>
+
+                        <!-- Mileage -->
+                        <div class="form-group">
+                            <label for="mileage-input"><i class="fa-solid fa-gauge label-icon"></i> Mileage (kmpl)</label>
+                            <input type="number" step="0.1" id="mileage-input" name="mileage" min="4" max="35" placeholder="e.g. 19.5" required>
+                        </div>
+
+                        <!-- Engine size -->
+                        <div class="form-group">
+                            <label for="engine-input"><i class="fa-solid fa-microchip label-icon"></i> Engine Size (CC)</label>
+                            <input type="number" id="engine-input" name="engine" min="700" max="6600" placeholder="e.g. 1200" required>
+                        </div>
+
+                        <!-- Max Power -->
+                        <div class="form-group">
+                            <label for="power-input"><i class="fa-solid fa-bolt label-icon"></i> Max Power (BHP)</label>
+                            <input type="number" step="0.1" id="power-input" name="max_power" min="30" max="630" placeholder="e.g. 88.5" required>
+                        </div>
+
+                        <!-- Seats -->
+                        <div class="form-group">
+                            <label for="seats-input"><i class="fa-solid fa-chair label-icon"></i> Seats</label>
+                            <input type="number" id="seats-input" name="seats" min="2" max="10" placeholder="e.g. 5" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="predict-btn" class="submit-btn">
+                        <span class="btn-text">Estimate Selling Price</span>
+                        <i class="fa-solid fa-wand-magic-sparkles btn-icon"></i>
+                        <span class="btn-loader hidden"><i class="fa-solid fa-circle-notch fa-spin"></i> Analyzing...</span>
+                    </button>
+                </form>
+
+                <!-- Valuation Result Display Area -->
+                <div id="result-box" class="result-box hidden">
+                    <div class="result-header">Estimated Market Value</div>
+                    <div class="price-container">
+                        <span class="price-symbol">₹</span>
+                        <span id="price-value" class="price-value">0</span>
+                    </div>
+                    <div class="price-secondary">
+                        Approx. <span id="price-value-lakhs">0.00</span> Lakhs INR
+                    </div>
+                    <div class="result-indicator-bar">
+                        <div class="indicator-fill"></div>
+                    </div>
+                    <div class="result-footer">
+                        <i class="fa-solid fa-circle-info"></i> Prediction is based on real-time market averages from Cardekho.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Data Visualization & Analytics -->
+            <section class="panel glass-panel analytics-section">
+                <h2 class="section-title"><i class="fa-solid fa-chart-line title-icon"></i> Market Insights & Data Trends</h2>
+                <p class="section-subtitle">Real-time charts visualising 15,000+ cardekho entries from our dataset.</p>
+                
+                <div class="charts-grid">
+                    <!-- Chart 1: Average Price by Brand -->
+                    <div class="chart-card glass-panel">
+                        <h3 class="chart-title">Avg Price per Top Brands (₹ Lakhs)</h3>
+                        <div class="chart-container">
+                            <canvas id="brandChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Fuel Type Share -->
+                    <div class="chart-card glass-panel">
+                        <h3 class="chart-title">Fuel Type Share</h3>
+                        <div class="chart-container">
+                            <canvas id="fuelChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 3: Transmission Price difference -->
+                    <div class="chart-card glass-panel">
+                        <h3 class="chart-title">Avg Price by Transmission</h3>
+                        <div class="chart-container">
+                            <canvas id="transChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 4: Age vs Price Trend -->
+                    <div class="chart-card glass-panel">
+                        <h3 class="chart-title">Vehicle Age vs Selling Price (₹ Lakhs)</h3>
+                        <div class="chart-container">
+                            <canvas id="scatterChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="app-footer">
+            <p>Developed with ❤️ & Antigravity AI framework &bull; DriveValue 2026. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
